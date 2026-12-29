@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard – Regras que Salvam Vidas</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#07583C;--lima:#B3DD64;--laranja:#FDB952;--vermelho:#DF4636;
+ --bg:#EEF3F1;--card:#FFFFFF;--ink:#1F2A27;--ink2:#56645F;--line:#D5DFDB;--grid:#E6ECEA;--head:#07583C;--headInk:#fff;--bar:#07583C;--bar2:#FDB952;--hover:#F4F8F6}
+[data-tema=escuro]{--bg:#0F1F1C;--card:#162B27;--ink:#E6EFEC;--ink2:#9FB3AD;--line:#2A4540;--grid:#22393499;--head:#0B3D2B;--headInk:#E6EFEC;--bar:#B3DD64;--bar2:#FDB952;--hover:#1C3631}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Open Sans',Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+header{background:var(--head);color:var(--headInk);height:44px;display:flex;align-items:center;padding:0 16px;gap:12px;border-bottom:3px solid var(--lima)}
+header h1{font-size:15px;font-weight:700;margin:0;flex:1}
+header small{opacity:.8;font-size:11px}
+button,select,input{font-family:inherit;font-size:12px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0;height:28px;padding:0 8px}
+header button{background:transparent;color:var(--headInk);border-color:#ffffff55;cursor:pointer}
+header button:hover{background:#ffffff1a}
+.filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.filtros label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.seg{display:flex}.seg button{cursor:pointer;margin-right:-1px}.seg button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+[data-tema=escuro] .seg button.on{background:var(--lima);color:#0F1F1C;border-color:var(--lima)}
+main{padding:12px 16px;display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--verde);padding:10px 12px;min-width:0}
+[data-tema=escuro] .card{border-top-color:var(--lima)}
+.card h2{font-size:12px;font-weight:700;margin:0 0 8px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.card h2 span{font-weight:400;text-transform:none;letter-spacing:0}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.1}.kpi .s{color:var(--ink2);font-size:11px;margin-top:2px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}}
+svg text{font-family:inherit;fill:var(--ink2);font-size:11px}
+.legenda{display:flex;gap:14px;font-size:11px;color:var(--ink2);margin-bottom:4px}.legenda i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;background:var(--hover);color:var(--ink2);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;cursor:pointer;white-space:nowrap}
+td{padding:4px 6px;border-bottom:1px solid var(--grid);vertical-align:top}
+tr:hover td{background:var(--hover)}
+td.n,th.n{text-align:right}
+.tab{max-height:360px;overflow:auto}
+.pill{display:inline-block;padding:0 6px;font-size:11px;font-weight:600;border:1px solid}
+.pill.ok{color:#07583C;border-color:#07583C}.pill.pend{color:#B2321F;border-color:#DF4636}.pill.nr{color:#8A5A00;border-color:#FDB952}
+[data-tema=escuro] .pill.ok{color:#B3DD64;border-color:#B3DD64}[data-tema=escuro] .pill.pend{color:#FF8A7A}[data-tema=escuro] .pill.nr{color:#FDB952}
+.meter{height:8px;background:var(--grid);position:relative;min-width:60px}.meter b{position:absolute;left:0;top:0;bottom:0;background:var(--verde)}
+[data-tema=escuro] .meter b{background:var(--lima)}
+#tip{position:fixed;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:6px 8px;font-size:12px;box-shadow:0 2px 8px #0003;display:none;z-index:50;max-width:280px}
+.rodape{grid-column:span 12;color:var(--ink2);font-size:11px;padding:4px 0 16px}
+.busca{height:26px;width:220px}
+/* tour */
+#tourMask{position:fixed;inset:0;z-index:90;display:none}
+#tourHole{position:fixed;box-shadow:0 0 0 9999px #000a;border:2px solid var(--lima);transition:all .2s;z-index:91;pointer-events:none}
+#tourBox{position:fixed;z-index:92;background:var(--card);color:var(--ink);border-top:3px solid var(--verde);width:320px;padding:12px 14px;box-shadow:0 4px 16px #0005}
+#tourBox h3{margin:0 0 6px;font-size:14px}#tourBox p{margin:0 0 10px;line-height:1.45}
+#tourBox .nav{display:flex;justify-content:space-between;align-items:center}#tourBox .nav span{color:var(--ink2);font-size:11px}
+#tourBox button.pri{background:var(--verde);color:#fff;border-color:var(--verde);cursor:pointer}
+</style>
+<style id="portao-css">#portao{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:#F5F7F4;font-family:"Open Sans",system-ui,sans-serif}#portao .cx{max-width:420px;text-align:center;color:#474A50;font-size:15px;line-height:1.5}#portao b{display:block;color:#07583C;font-size:18px;margin-bottom:8px}#portao a{color:#07583C;font-weight:700}</style>
+</head>
+<body data-tema="claro">
+<div id="portao" role="status" aria-live="polite"><div class="cx"><b>Usina Santa Adélia · SSMA</b><span id="portao-msg">Verificando seu acesso…</span></div></div>
+<header>
+ <h1>Regras que Salvam Vidas <small>· quebras e medidas disciplinares</small></h1>
+ <small id="atualizado"></small>
+ <button id="btImport" title="Carregar a exportação da lista do SharePoint (CSV/Excel) ou o ATIVOS.xlsx">Atualizar dados</button>
+ <input type="file" id="arq" accept=".csv,.xlsx,.xls" hidden>
+ <button id="btTema">Tema escuro</button>
+ <button id="btTour">Como usar</button>
+</header>
+<div class="filtros" id="filtros">
+ <label>Unidade<div class="seg" id="fUn"><button data-v="USA" class="on">USA</button><button data-v="JB">JB</button><button data-v="PB">PB</button></div></label>
+ <label>Período<select id="fPer"></select></label>
+ <label>Colaborador<div class="seg" id="fTipo"><button data-v="" class="on">Todos</button><button data-v="Próprio">Próprios</button><button data-v="Terceiro">Terceiros</button></div></label>
+ <label>Regra<select id="fRegra"><option value="">Todas</option></select></label>
+ <label>Diretoria<select id="fDir"><option value="">Todas</option></select></label>
+ <label>Gerência<select id="fGer"><option value="">Todas</option></select></label>
+</div>
+<main>
+ <section class="kpis" id="kpis">
+  <div class="card kpi"><h2>Quebras identificadas</h2><div class="v" id="kTot"></div><div class="s" id="kTotS"></div></div>
+  <div class="card kpi"><h2>Medidas aplicadas</h2><div class="v" id="kPct"></div><div class="s" id="kPctS"></div></div>
+  <div class="card kpi"><h2>Medidas pendentes</h2><div class="v" id="kPend"></div><div class="s" id="kPendS"></div></div>
+  <div class="card kpi"><h2>Próprios × terceiros</h2><div class="v" id="kPT"></div><div class="s" id="kPTS"></div></div>
+  <div class="card kpi"><h2>Reincidentes</h2><div class="v" id="kRe"></div><div class="s">colaboradores com 2+ quebras no período</div></div>
+ </section>
+ <div class="card c8" id="cMes"><h2>Quebras por mês <span>próprios e terceiros</span></h2><div class="legenda"><span><i style="background:var(--bar)"></i>Próprios</span><span><i style="background:var(--bar2)"></i>Terceiros</span></div><div id="gMes"></div></div>
+ <div class="card c4" id="cMed"><h2>Medida disciplinar</h2><div id="gMed"></div></div>
+ <div class="card c6" id="cRegra"><h2>Quebras por regra</h2><div id="gRegra"></div></div>
+ <div class="card c6" id="cArea"><h2>Quebras por <span class="seg" id="fVis" style="display:inline-flex"><button data-v="g" class="on">Gerência</button><button data-v="di">Diretoria</button><button data-v="a">Área</button></span></h2><div class="tab" id="tArea"></div></div>
+ <div class="card c5" id="cEmp"><h2>Terceiros por empresa</h2><div id="gEmp"></div></div>
+ <div class="card c7" id="cPend"><h2>Medidas pendentes <span id="pendN"></span></h2><div class="tab" id="tPend"></div></div>
+ <div class="card c12" id="cReg"><h2>Registros <span><input class="busca" id="busca" placeholder="Buscar nome, área, empresa, regra…"></span></h2><div class="tab" id="tReg"></div></div>
+ <div class="rodape" id="rodape"></div>
+</main>
+<div id="tip"></div>
+<div id="tourMask"><div id="tourHole"></div><div id="tourBox"><h3></h3><p></p><div class="nav"><span></span><div><button id="tPrev">Voltar</button> <button id="tNext" class="pri">Próximo</button></div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script id="rsv_registros" type="application/json">[]</script>
+<script id="rsv_ativos" type="application/json">[]</script>
+<script id="rsv_info" type="application/json">[]</script>
+<script type="text/x-adiado">['rsv_dados','rsv_ativos'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){}})</script>
+<script type="text/x-adiado">
+let DATA=JSON.parse(document.getElementById('rsv_registros').textContent);
+let AT=JSON.parse(document.getElementById('rsv_ativos').textContent),AT_INFO=JSON.parse(document.getElementById('rsv_info').textContent).ativos;
+let ATUALIZADO=JSON.parse(document.getElementById('rsv_info').textContent).atualizado,TS=JSON.parse(document.getElementById('rsv_info').textContent).ts;
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const APLIC=['Advertência Verbal','Advertência Escrita','Suspensão','Desligamento'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('pt-BR');
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:null;
+const pctTxt=p=>p==null?'–':p.toLocaleString('pt-BR')+'%';
+let F={u:'USA',per:'',t:'',r:'',dir:'',g:''};
+const tip=$('#tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+12,innerWidth-290);tip.style.left=x+'px';tip.style.top=(e.clientY+12)+'px'}
+function hideTip(){tip.style.display='none'}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+// ---------- períodos ----------
+function periodos(){
+ const hoje=new Date(),y=hoje.getFullYear(),m=hoje.getMonth();
+ const ym=(a,b)=>a+'-'+String(b+1).padStart(2,'0');
+ const ops=[];
+ const ini12=new Date(y,m-11,1);ops.push(['ult12','Últimos 12 meses',ym(ini12.getFullYear(),ini12.getMonth()),ym(y,m)]);
+ const sy=m>=3?y:y-1;
+ for(let s=sy;s>=sy-2;s--)ops.push(['s'+s,`Safra ${String(s).slice(2)}/${String(s+1).slice(2)}`,s+'-04',(s+1)+'-03']);
+ const anos=[...new Set(DATA.map(d=>d.d.slice(0,4)))].sort().reverse();
+ anos.forEach(a=>ops.push(['a'+a,'Ano '+a,a+'-01',a+'-12']));
+ ops.push(['mes','Mês atual',ym(y,m),ym(y,m)]);
+ const mp=new Date(y,m-1,1);ops.push(['mesant','Mês anterior',ym(mp.getFullYear(),mp.getMonth()),ym(mp.getFullYear(),mp.getMonth())]);
+ ops.push(['tudo','Todo o histórico','0000-00','9999-99']);
+ return ops;
+}
+let PER=[];
+function montarFiltros(){
+ PER=periodos();
+ $('#fPer').innerHTML=PER.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');
+ F.per=ls('rsv_per')||PER[1][0]; if(!PER.find(p=>p[0]===F.per))F.per=PER[1][0]; $('#fPer').value=F.per;
+ const regras=[...new Set(DATA.map(d=>d.r))].sort();$('#fRegra').innerHTML='<option value="">Todas</option>'+regras.map(r=>`<option>${esc(r)}</option>`).join('');
+ const dirs=[...new Set(DATA.map(d=>d.di))].sort();$('#fDir').innerHTML='<option value="">Todas</option>'+dirs.map(r=>`<option>${esc(r)}</option>`).join('');$('#fDir').value=F.dir;montarGer();
+}
+function seg(id,key){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.classList.toggle('on',x===b));F[key]=b.dataset.v;render()})}
+seg('#fUn','u');seg('#fTipo','t');let VIS='g';document.querySelectorAll('#fVis button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#fVis button').forEach(x=>x.classList.toggle('on',x===b));VIS=b.dataset.v;render()});
+$('#fPer').onchange=e=>{F.per=e.target.value;ls('rsv_per',F.per);render()};
+$('#fRegra').onchange=e=>{F.r=e.target.value;render()};
+$('#fDir').onchange=e=>{F.dir=e.target.value;F.g='';montarGer();render()};
+$('#fGer').onchange=e=>{F.g=e.target.value;render()};
+function montarGer(){const gs=[...new Set(DATA.filter(d=>!F.dir||d.di===F.dir).map(d=>d.g))].sort();$('#fGer').innerHTML='<option value="">Todas</option>'+gs.map(r=>`<option>${esc(r)}</option>`).join('');$('#fGer').value=F.g}
+
+function filtrar(){
+ const p=PER.find(x=>x[0]===F.per);
+ return DATA.filter(d=>(F.u==='USA'||d.u===F.u)&&(!F.t||d.t===F.t)&&(!F.r||d.r===F.r)&&(!F.dir||d.di===F.dir)&&(!F.g||d.g===F.g)&&d.d.slice(0,7)>=p[2]&&d.d.slice(0,7)<=p[3]);
+}
+const aplicada=d=>d.st!=='Pendente'&&APLIC.includes(d.med);
+const pendente=d=>d.st==='Pendente'||!d.med;
+const naoRet=d=>d.med==='Não retornou medida disciplinar';
+
+// ---------- gráficos ----------
+function barrasMes(el,rows){
+ const p=PER.find(x=>x[0]===F.per);
+ let ini=p[2],fim=p[3];
+ if(ini==='0000-00'){const ds=rows.map(r=>r.d).sort();ini=(ds[0]||'2024-01').slice(0,7);fim=(ds[ds.length-1]||ini).slice(0,7)}
+ const meses=[];let [y,m]=ini.split('-').map(Number);const [fy,fm]=fim.split('-').map(Number);
+ while(y<fy||(y===fy&&m<=fm)){meses.push(y+'-'+String(m).padStart(2,'0'));m++;if(m>12){m=1;y++}}
+ const g={};meses.forEach(k=>g[k]={P:0,T:0,ap:0,n:0});
+ rows.forEach(r=>{const k=r.d.slice(0,7);if(g[k]){g[k][r.t==='Terceiro'?'T':'P']++;g[k].n++;if(aplicada(r))g[k].ap++}});
+ const W=el.clientWidth||700,H=230,L=34,R=8,T=10,B=34,pw=W-L-R,ph=H-T-B;
+ const mx=Math.max(1,...meses.map(k=>g[k].P+g[k].T));const step=niceStep(mx);const top=Math.ceil(mx/step)*step;
+ const bw=pw/meses.length,w=Math.max(3,Math.min(36,bw*.62));
+ let s=`<svg width="${W}" height="${H}" role="img" aria-label="Quebras por mês">`;
+ for(let v=0;v<=top;v+=step){const yy=T+ph-v/top*ph;s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${v}</text>`}
+ const lblEvery=Math.ceil(meses.length/14);
+ meses.forEach((k,i)=>{const x=L+i*bw+(bw-w)/2,d=g[k];const hP=d.P/top*ph,hT=d.T/top*ph;const y0=T+ph;
+  if(d.P)s+=`<rect x="${x}" y="${y0-hP}" width="${w}" height="${hP}" fill="var(--bar)"/>`;
+  if(d.T)s+=`<rect x="${x}" y="${y0-hP-hT+(d.P?2:0)}" width="${w}" height="${Math.max(0,hT-(d.P?2:0))}" fill="var(--bar2)"/>`;
+  if(i%lblEvery===0){const [yy,mm]=k.split('-');s+=`<text x="${x+w/2}" y="${H-B+14}" text-anchor="middle">${MESES[+mm-1]}</text>`;if(mm==='01'||i===0)s+=`<text x="${x+w/2}" y="${H-B+27}" text-anchor="middle" style="font-weight:600">${yy}</text>`}
+  s+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${ph}" fill="transparent" data-k="${k}"/>`;
+ });
+ s+=`<line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" stroke="var(--line)"/></svg>`;
+ el.innerHTML=s;
+ el.querySelectorAll('rect[data-k]').forEach(r=>{r.onmousemove=e=>{const k=r.dataset.k,d=g[k],[yy,mm]=k.split('-');showTip(e,`<b>${MESES[+mm-1]}/${yy}</b><br>Próprios: ${d.P}<br>Terceiros: ${d.T}<br>Total: <b>${d.n}</b><br>Medidas aplicadas: ${pctTxt(pct(d.ap,d.n))}`)};r.onmouseleave=hideTip});
+}
+function niceStep(mx){const raw=mx/4;const p=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/p;return Math.max(1,(f<=1?1:f<=2?2:f<=5?5:10)*p)}
+function barrasH(el,itens,cor,{tot}={}){
+ // itens: [label,valor,extraHtml]
+ const W=el.clientWidth||400,lw=Math.min(200,W*.42),rh=22,H=itens.length*rh+4;
+ const mx=Math.max(1,...itens.map(i=>i[1]));
+ let s=`<svg width="${W}" height="${H}">`;
+ itens.forEach((it,i)=>{const y=i*rh+2,bwid=(W-lw-95)*it[1]/mx;
+  s+=`<text x="${lw-6}" y="${y+14}" text-anchor="end">${esc(it[0].length>32?it[0].slice(0,31)+'…':it[0])}</text>`;
+  s+=`<rect x="${lw}" y="${y+4}" width="${Math.max(1,bwid)}" height="${rh-9}" fill="${cor}"/>`;
+  s+=`<text x="${lw+bwid+5}" y="${y+14}" style="fill:var(--ink);font-weight:600">${it[1]}${tot?` <tspan style="font-weight:400;fill:var(--ink2)">(${pctTxt(pct(it[1],tot))})</tspan>`:''}</text>`;
+  s+=`<rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-i="${i}"/>`;
+ });
+ el.innerHTML=s+'</svg>';
+ el.querySelectorAll('rect[data-i]').forEach(r=>{const it=itens[+r.dataset.i];r.onmousemove=e=>showTip(e,`<b>${esc(it[0])}</b><br>${it[1]} quebra(s)${it[2]||''}`);r.onmouseleave=hideTip});
+}
+function contar(rows,f){const m=new Map();rows.forEach(r=>{const k=f(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return [...m.entries()].sort((a,b)=>b[1].length-a[1].length)}
+
+// ---------- tabelas ----------
+let ordReg={k:'d',dir:-1};
+function tabela(el,cols,rows,ord,onSort){
+ let h='<table><thead><tr>'+cols.map(c=>`<th class="${c.n?'n':''}" data-k="${c.k}">${c.t}${ord&&ord.k===c.k?(ord.dir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody>';
+ h+=rows.map(r=>'<tr>'+cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')+'</tr>').join('');
+ if(!rows.length)h+=`<tr><td colspan="${cols.length}" style="color:var(--ink2);padding:12px">Nenhum registro.</td></tr>`;
+ el.innerHTML=h+'</tbody></table>';
+ if(onSort)el.querySelectorAll('th').forEach(th=>th.onclick=()=>onSort(th.dataset.k));
+}
+const ORIG={'matrícula':'pela matrícula no ATIVOS','nome':'pelo nome no ATIVOS','área':'estimada pela área do abordado (terceiro ou não está no ATIVOS)','-':'não identificada'};
+const gerCel=r=>`<span title="Gerência ${esc(ORIG[r.gs]||'')}">${esc(String(r.g).replace(/^Gerência /,''))}${r.gs==='área'?' <span style="color:var(--ink2)">*</span>':''}</span>`;
+const dataBR=d=>d.split('-').reverse().join('/');
+const stPill=r=>pendente(r)?'<span class="pill pend">Pendente</span>':naoRet(r)?'<span class="pill nr">Não retornou</span>':'<span class="pill ok">Aplicada</span>';
+
+function render(){
+ const rows=filtrar(),n=rows.length,ap=rows.filter(aplicada).length,pend=rows.filter(pendente),nr=rows.filter(naoRet).length;
+ const P=rows.filter(r=>r.t==='Próprio').length,T=n-P;
+ $('#kTot').textContent=fmt(n);
+ const per=PER.find(x=>x[0]===F.per);$('#kTotS').textContent=per[1]+' · '+(F.u==='USA'?'JB + PB':F.u);
+ $('#kPct').textContent=pctTxt(pct(ap,n));$('#kPctS').textContent=`${fmt(ap)} de ${fmt(n)}${nr?` · ${nr} sem retorno`:''}`;
+ $('#kPend').textContent=fmt(pend.length);$('#kPend').style.color=pend.length?'var(--vermelho)':'';$('#kPendS').textContent=pend.length?'sem medida registrada na lista':'nenhuma pendência';
+ $('#kPT').textContent=`${pctTxt(pct(P,n))} · ${pctTxt(pct(T,n))}`;$('#kPTS').textContent=`${fmt(P)} próprios · ${fmt(T)} terceiros`;
+ const porPessoa=contar(rows.filter(r=>r.m||r.n),r=>r.m?('m'+r.m):('n'+r.n.toLowerCase()));$('#kRe').textContent=fmt(porPessoa.filter(x=>x[1].length>1).length);
+
+ barrasMes($('#gMes'),rows);
+ const ordem=['Advertência Verbal','Advertência Escrita','Suspensão','Desligamento','Não retornou medida disciplinar',''];
+ const med=ordem.map(k=>[k===''?'Pendente':k==='Não retornou medida disciplinar'?'Não retornou':k,rows.filter(r=>k===''?!r.med:r.med===k).length]).filter(x=>x[1]);
+ barrasH($('#gMed'),med,'var(--bar)',{tot:n});
+ barrasH($('#gRegra'),contar(rows,r=>r.r).map(([k,v])=>[k,v.length,`<br>Próprios: ${v.filter(x=>x.t==='Próprio').length} · Terceiros: ${v.filter(x=>x.t==='Terceiro').length}<br>Medidas aplicadas: ${pctTxt(pct(v.filter(aplicada).length,v.length))}`]),'var(--bar)',{tot:n});
+ const emp=contar(rows.filter(r=>r.t==='Terceiro'),r=>r.e);
+ const top=emp.slice(0,10).map(([k,v])=>[k,v.length,`<br>Medidas aplicadas: ${pctTxt(pct(v.filter(aplicada).length,v.length))}`]);
+ const outros=emp.slice(10).reduce((a,x)=>a+x[1].length,0);if(outros)top.push([`Outras (${emp.length-10} empresas)`,outros,'']);
+ if(top.length)barrasH($('#gEmp'),top,'var(--bar2)',{tot:T});else $('#gEmp').innerHTML='<p style="color:var(--ink2)">Sem quebras de terceiros no filtro.</p>';
+
+ const areas=contar(rows,r=>r[VIS]).map(([k,v])=>{const a=v.filter(aplicada).length;return{a:k,n:v.length,p:v.filter(x=>x.t==='Próprio').length,t:v.filter(x=>x.t==='Terceiro').length,pend:v.filter(pendente).length,pc:pct(a,v.length)}});
+ tabela($('#tArea'),[{k:'a',t:({g:'Gerência',di:'Diretoria',a:'Área do abordado'})[VIS]},{k:'n',t:'Quebras',n:1},{k:'p',t:'Próprios',n:1},{k:'t',t:'Terceiros',n:1},{k:'pend',t:'Pendentes',n:1,f:r=>r.pend?`<b style="color:var(--vermelho)">${r.pend}</b>`:'0'},{k:'pc',t:'% aplicadas',f:r=>`<div style="display:flex;gap:6px;align-items:center"><div class="meter" style="flex:1"><b style="width:${r.pc||0}%"></b></div><span style="width:44px;text-align:right">${pctTxt(r.pc)}</span></div>`}],areas);
+
+ const pl=[...pend].sort((a,b)=>a.d<b.d?-1:1);$('#pendN').textContent=pl.length?`${pl.length} registro(s), mais antigos primeiro`:'';
+ tabela($('#tPend'),[{k:'d',t:'Data',f:r=>dataBR(r.d)},{k:'u',t:'Un.'},{k:'n',t:'Abordado'},{k:'t',t:'Tipo'},{k:'g',t:'Gerência',f:gerCel},{k:'r',t:'Regra'},{k:'lid',t:'Registrado por'},{k:'id',t:'Dias',n:1,f:r=>Math.floor((Date.now()-new Date(r.d+'T12:00'))/864e5)}],pl);
+
+ const q=$('#busca').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ let reg=q?rows.filter(r=>[r.n,r.a,r.g,r.di,r.e,r.eo,r.r,r.lid,r.med,r.m].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)):rows.slice();
+ reg.sort((a,b)=>(a[ordReg.k]>b[ordReg.k]?1:a[ordReg.k]<b[ordReg.k]?-1:0)*ordReg.dir);
+ tabela($('#tReg'),[{k:'d',t:'Data',f:r=>dataBR(r.d)},{k:'u',t:'Un.'},{k:'n',t:'Abordado'},{k:'m',t:'Matrícula'},{k:'t',t:'Tipo'},{k:'e',t:'Empresa'},{k:'g',t:'Gerência',f:gerCel},{k:'a',t:'Área do abordado'},{k:'r',t:'Regra'},{k:'med',t:'Medida',f:r=>esc(r.med||'–')},{k:'st',t:'Situação',f:stPill},{k:'lid',t:'Registrado por'}],reg,ordReg,k=>{ordReg=ordReg.k===k?{k,dir:-ordReg.dir}:{k,dir:1};render()});
+
+ $('#atualizado').textContent='Dados da lista: '+ATUALIZADO;
+ $('#rodape').innerHTML=`Fonte: lista SharePoint “REGISTRO 8 REGRAS QUE SALVAM VIDAS” (Equipe SSMA) · ${fmt(DATA.length)} registros carregados. <b>Medida aplicada</b> = advertência verbal, escrita, suspensão ou desligamento registrados; “Não retornou medida disciplinar” e itens sem medida não contam. <b>Gerência e diretoria</b> vêm do ATIVOS (${esc(AT_INFO)}): pela matrícula do abordado; quando não acha (terceiros, desligados ou matrícula errada) usa a gerência mais comum da área do abordado naquela unidade — marcadas com *. ${fmt(DATA.filter(d=>d.gs==='-').length)} registro(s) sem gerência identificada.`;
+}
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(render,150)});
+$('#busca').oninput=()=>render();
+
+// ---------- tema ----------
+function tema(t){document.body.dataset.tema=t;$('#btTema').textContent=t==='escuro'?'Tema claro':'Tema escuro';ls('rsv_tema',t)}
+$('#btTema').onclick=()=>{tema(document.body.dataset.tema==='escuro'?'claro':'escuro');render()};
+tema(ls('rsv_tema')||'claro');
+
+// ---------- importação (exportação da lista) ----------
+$('#btImport').onclick=()=>$('#arq').click();
+$('#arq').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(typeof XLSX==='undefined')throw new Error('Leitor de planilhas não carregou (sem internet?).');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+  const js=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null});
+  if(js.length&&col(js[0],'MATRICULA')!=null&&col(js[0],'GERENCIA')!=null){
+   const g=[],d=[],ix=(l,v)=>{v=String(v||'').trim();let i=l.indexOf(v);if(i<0){l.push(v);i=l.length-1}return i};
+   AT={g,d,r:js.map(o=>[+col(o,'MATRICULA'),String(col(o,'NOME')||'').trim(),String(col(o,'UNIDADE')||'').trim(),ix(d,col(o,'DIRETORIA')),ix(g,col(o,'GERENCIA')),String(col(o,'SUPERVISAO')||'').trim()])};
+   AT_INFO='arquivo '+f.name+' de '+new Date().toLocaleDateString('pt-BR');
+   
+   enriquecer(DATA);F.dir='';F.g='';montarFiltros();render();alert('ATIVOS carregado: '+fmt(AT.r.length)+' colaboradores.');e.target.value='';return;
+  }
+  const novo=js.map(importarLinha).filter(Boolean);enriquecer(novo);
+  if(!novo.length)throw new Error('Não encontrei as colunas da lista (Data, Unidade, Regras que Salvam Vidas…).');
+  DATA=novo;ATUALIZADO=new Date().toLocaleDateString('pt-BR')+' (arquivo '+f.name+')';
+  
+  montarFiltros();render();alert(fmt(DATA.length)+' registros carregados.');
+ }catch(err){alert('Não foi possível ler o arquivo: '+err.message)}
+ e.target.value='';
+};
+const REG={'Trabalho em Altura acima de 2 m':'Trabalho em altura','Direção Segura':'Direção segura','Içamento e movimentação de cargas':'Içamento de cargas','Alcool e drogas ilícitas':'Álcool e drogas','Combate a Incêndio':'Combate a incêndio','Circulação de pessoas- disciplina operacional':'Circulação de pessoas','Ferramentas e equipamentos- disciplina operacional':'Ferramentas e equipamentos','Análise de Segurança da Tarefa (AST) e Permissão de Trabalho (PT)':'AST e PT','Equipamento de Proteção Individual (EPI)':'EPI'};
+const EMP=[['triniton','Triniton'],['imec','Imec'],['tineli','J.A Tineli'],['amsts','Amsts'],['amts','Amsts'],['cortex','Cortex / FVF'],['fvf','Cortex / FVF'],['imac','Imac'],['dias','Dias & Dias'],['egelte','Egelte'],['engetins','Engetins'],['sibras','Sibras'],['prime','Prime Work'],['serra','Serramil'],['itamar','Itamaraty'],['mesquita','Mesquita'],['jr oliveira','JR Oliveira'],['cirilo','J. Cirilo'],['sirilo','J. Cirilo'],['mpw','MPW'],['stocler','Stocler'],['lopa','Lopa'],['telles','Telles'],['irrigaterra','Irrigaterra']];
+const semAc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function col(o,...nomes){const ks=Object.keys(o);for(const n of nomes){const k=ks.find(k=>semAc(k)===semAc(n));if(k!==undefined)return o[k]}return null}
+function importarLinha(o){
+ let d=col(o,'Data');if(!d)d=col(o,'Criado','Created');if(!d)return null;
+ if(d instanceof Date)d=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ else{const s=String(d);const m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);d=m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:s.slice(0,10)}
+ const t=col(o,'Tipo de colaborador abordado')||'';const eo=String(col(o,'Empresa USA/Terceira')||'').trim();
+ let e='USA';if(t==='Terceiro'){const s=semAc(eo);e=s==='j.a'?'J.A Tineli':(EMP.find(x=>s.includes(x[0]))||[0,eo||'Não informada'])[1]}
+ let a=String(col(o,'Área do abordado')||'Não informada').trim();if(semAc(a).startsWith('engenharia de manutencao'))a='Engenharia de Manutenção, Planej. e Projetos';if(semAc(a)==='engenharia e qualidade')a='Engenharia e Qualidade';
+ const med=col(o,'Medida disciplinar');
+ return{id:col(o,'ID'),d,u:col(o,'Unidade')||'',dir:col(o,'Área do observador')||'Não informada',t,a,m:col(o,'Matrícula do abordado'),r:REG[col(o,'Regras que Salvam Vidas')]||'Não informada',med:med==='SUSPENSÃO'?'Suspensão':(med||''),st:col(o,'Status da Medida')||'',e,eo,n:String(col(o,'Abordado','Abordados')||'').trim(),lid:String(col(o,'Observador')||col(o,'Responsável pela aplicação da medida')||'').trim()};
+}
+
+
+// ---------- cruzamento com o ATIVOS ----------
+function enriquecer(D){
+ const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+ const UN={JB:'JABOTICABAL',PB:'PEREIRA BARRETO'};
+ const bym=new Map(),byn=new Map();AT.r.forEach(r=>{bym.set(r[0],r);const k=N(r[1]);byn.set(k,byn.has(k)?null:r)});
+ const set=(d,r,gs)=>{d.g=AT.g[r[4]];d.di=AT.d[r[3]];d.gs=gs};
+ D.forEach(d=>{d.g=null;d.di=null;d.gs='-';if(d.t!=='Próprio')return;const m=parseInt(d.m);if(bym.has(m))return set(d,bym.get(m),'matrícula');const r=byn.get(N(d.n));if(r)set(d,r,'nome')});
+ const cnt=(map,k,v)=>{if(!map.has(k))map.set(k,new Map());const c=map.get(k);c.set(v,(c.get(v)||0)+1)};
+ const top=c=>[...c.entries()].sort((a,b)=>b[1]-a[1])[0][0].split('|');
+ const semPolo=a=>a.replace(/^Polo Teshima\s*-\s*/,'');
+ const ua=new Map(),aa=new Map();D.forEach(d=>{if(d.g){cnt(ua,d.u+'|'+d.a,d.g+'|'+d.di);cnt(aa,semPolo(d.a),d.g+'|'+d.di)}});
+ const sup=AT.r.map(r=>[N(r[5]),N(r[2]),AT.g[r[4]]+'|'+AT.d[r[3]]]);
+ D.forEach(d=>{if(d.g)return;let c=ua.get(d.u+'|'+d.a);
+  if(!c){const k=N(semPolo(d.a));if(k.length>=4){c=new Map();sup.forEach(s=>{if(s[0].includes(k)&&(!UN[d.u]||s[1]===UN[d.u]))c.set(s[2],(c.get(s[2])||0)+1)});if(!c.size){sup.forEach(s=>{if(s[0].includes(k))c.set(s[2],(c.get(s[2])||0)+1)})}if(!c.size)c=null}}
+  if(!c)c=aa.get(semPolo(d.a));
+  if(c){const [g,di]=top(c);d.g=g;d.di=di;d.gs='área'}else{d.g='Não identificada';d.di='Não identificada'}});
+}
+enriquecer(DATA);
+
+// ---------- tour ----------
+const TOUR=[
+ ['#filtros','Filtros','Escolha a unidade (USA soma JB e PB), o período (safra, ano, mês ou últimos 12 meses), o tipo de colaborador, a regra, a diretoria e a gerência. Tudo na tela segue esses filtros.'],
+ ['#kpis','Indicadores','Quebras identificadas e % de medidas aplicadas são os números do indicador do IP. Pendentes são as quebras ainda sem medida registrada na lista.'],
+ ['#cMes','Evolução mensal','Barras verdes são próprios e laranjas são terceiros. Passe o mouse sobre um mês para ver os números e o % de medidas aplicadas.'],
+ ['#cRegra','Regras mais quebradas','Mostra quais regras concentram as quebras. Para olhar só uma regra, use o filtro Regra lá em cima.'],
+ ['#cArea','Por gerência','Quebras e % de medidas aplicadas por gerência (o indicador do IP), por diretoria ou por área. A gerência vem do ATIVOS pela matrícula; o * indica gerência estimada pela área (terceiros e quem não está no ATIVOS).'],
+ ['#cPend','Cobrança das pendências','Lista das quebras sem medida, das mais antigas para as mais novas, com quem registrou — é a lista para cobrar os gestores.'],
+ ['#cReg','Registros','Todos os registros do filtro. Use a busca para achar um nome, matrícula, empresa ou área.'],
+ ['#btImport','Atualizar dados','Para atualizar: na lista do SharePoint clique em Exportar › Exportar para CSV (ou Excel) e carregue o arquivo aqui. O mesmo botão aceita o ATIVOS.xlsx, para atualizar as gerências. Os dados ficam salvos neste navegador.'],
+ ['#btTema','Tema','Alterna entre o tema claro e o escuro. A escolha fica salva.']
+];
+let ti=0;
+function tourShow(){const [sel,h,p]=TOUR[ti];const el=$(sel);el.scrollIntoView({block:'center'});setTimeout(()=>{const r=el.getBoundingClientRect(),hole=$('#tourHole'),box=$('#tourBox');
+ Object.assign(hole.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
+ box.querySelector('h3').textContent=h;box.querySelector('p').textContent=p;box.querySelector('.nav span').textContent=`${ti+1} de ${TOUR.length}`;
+ $('#tNext').textContent=ti===TOUR.length-1?'Concluir':'Próximo';$('#tPrev').style.visibility=ti?'visible':'hidden';
+ let top=r.bottom+10;if(top+170>innerHeight)top=Math.max(10,r.top-180);let left=Math.min(Math.max(10,r.left),innerWidth-340);
+ Object.assign(box.style,{top:top+'px',left:left+'px'})},120)}
+function tour(on){$('#tourMask').style.display=on?'block':'none';if(on){ti=0;tourShow()}else ls('rsv_tour','1')}
+$('#btTour').onclick=()=>tour(true);
+$('#tNext').onclick=()=>{if(ti<TOUR.length-1){ti++;tourShow()}else tour(false)};
+$('#tPrev').onclick=()=>{if(ti>0){ti--;tourShow()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#tourMask').style.display==='block')tour(false)});
+
+montarFiltros();render();
+if(!ls('rsv_tour'))setTimeout(()=>tour(true),400);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script>
+// Login do Portal IP: os dados deste painel ficam no Supabase (tabela protegida), nunca no GitHub.
+(async function () {
+  const PAINEL = 'regras_que_salvam_vidas';
+  const SB_URL = 'https://umpctnchhmyvpjwxllaj.supabase.co';
+  const SB_KEY = 'sb_publishable_lxiF04jATB1HMLINX-FvOg_3JOjXxrQ';
+  const PORTAL_URL = 'https://tkichelewski-web.github.io/portal-ip/';
+  const msg = h => { document.getElementById('portao-msg').innerHTML = h; };
+  const volta = '<br><a href="' + PORTAL_URL + '">Ir para o Portal IP</a>';
+  try {
+    if (!window.supabase) throw new Error('biblioteca do Supabase não carregou');
+    const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'sistema-ip-auth' } });
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session && window.self !== window.top) { msg('Entre pelo Portal IP para ver este painel.<br><a target="_blank" rel="noopener" href="' + location.href.split('#')[0] + '">Abrir em nova aba</a>'); return; }
+    if (!session) { location.replace(PORTAL_URL + '?voltar=' + encodeURIComponent(location.href.split('#')[0])); return; }
+    const { data: usr } = await sb.from('usuarios').select('nome,ativo').eq('auth_id', session.user.id).maybeSingle();
+    if (!usr || usr.ativo === false) { msg('Seu e-mail não tem acesso ao Portal IP. Fale com o administrador do portal.' + volta); return; }
+    msg('Carregando os dados…');
+    const { data, error } = await sb.from('paineis_dados').select('atualizado,dados').eq('painel', PAINEL).maybeSingle();
+    if (error) throw error;
+    if (!data) { msg('Os dados deste painel ainda não foram publicados.' + volta); return; }
+    for (const k of Object.keys(data.dados || {})) { const el = document.getElementById(k); if (el) el.textContent = JSON.stringify(data.dados[k]); }
+    window.PAINEL_ATUALIZADO = data.atualizado;
+    window.PAINEL_USUARIO = usr.nome || session.user.email;
+    for (const s of Array.from(document.querySelectorAll('script[type="text/x-adiado"]'))) {
+      const n = document.createElement('script');
+      for (const a of Array.from(s.attributes)) if (a.name !== 'type') n.setAttribute(a.name, a.value);
+      n.textContent = s.textContent;
+      s.replaceWith(n);
+    }
+    document.getElementById('portao').remove();
+  } catch (e) {
+    msg('Não foi possível abrir o painel: ' + String(e && e.message || e).replace(/[<>&]/g, '') + volta);
+  }
+})();
+</script>
+</body>
+</html>
